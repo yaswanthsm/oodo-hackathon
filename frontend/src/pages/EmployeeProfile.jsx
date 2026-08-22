@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useCallback, useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
@@ -15,16 +15,24 @@ export default function EmployeeProfile() {
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => { loadProfile(); loadSalary(); }, [id]);
-
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       const url = id ? `/employees/${id}/profile` : "/employees/me/profile";
       const { data } = await API.get(url);
       setProfile(data);
       setEditForm({ ...data, ...data.user });
     } catch (err) { console.error(err); }
-  };
+  }, [id]);
+
+  const loadSalary = useCallback(async () => {
+    try {
+      const endpoint = id && isAdmin ? `/payroll/${id}` : "/payroll/me";
+      const { data } = await API.get(endpoint);
+      setSalary(data);
+    } catch (err) { console.error(err); }
+  }, [id, isAdmin]);
+
+  useEffect(() => { loadProfile(); loadSalary(); }, [loadProfile, loadSalary]);
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -45,14 +53,6 @@ export default function EmployeeProfile() {
   };
 
   const handleChange = (event) => setEditForm({ ...editForm, [event.target.name]: event.target.value });
-
-  const loadSalary = async () => {
-    try {
-      const endpoint = id && isAdmin ? `/payroll/${id}` : "/payroll/me";
-      const { data } = await API.get(endpoint);
-      setSalary(data);
-    } catch (err) { console.error(err); }
-  };
 
   if (!profile) return <div className="app-layout"><main className="main-content">Loading...</main></div>;
 

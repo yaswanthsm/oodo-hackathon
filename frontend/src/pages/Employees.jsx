@@ -1,6 +1,5 @@
 ﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 import API from "../api";
 import { ArrowLeft, User } from "lucide-react";
 
@@ -14,12 +13,12 @@ export default function Employees() {
   const [msg, setMsg] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => { loadEmployees(); }, []);
-
   const loadEmployees = async () => {
     const { data } = await API.get("/employees/");
     setEmployees(data);
   };
+
+  useEffect(() => { loadEmployees(); }, []);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 

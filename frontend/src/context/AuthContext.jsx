@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useState, useEffect } from "react";
+﻿import { createContext, useContext, useState } from "react";
 import API from "../api";
 
 const AuthContext = createContext(null);
@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem("user");
     return saved ? JSON.parse(saved) : null;
   });
-  const [loading, setLoading] = useState(false);
+  const loading = false;
 
   const login = async (identifier, password) => {
     const { data } = await API.post("/auth/login", { identifier, password });

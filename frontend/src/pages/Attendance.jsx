@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
@@ -21,9 +21,18 @@ export default function Attendance() {
   const [today, setToday] = useState(null);
   const navigate = useNavigate();
 
-  useEffect(() => { loadAttendance(); loadToday(); if (isAdmin) loadEmployees(); }, [view, selectedDate, isAdmin]);
+  const filterByView = useCallback((data) => {
+    if (view === "daily") return data.filter((record) => String(record.date) === selectedDate);
+    const end = new Date(`${selectedDate}T00:00:00`);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 6);
+    return data.filter((record) => {
+      const date = new Date(`${record.date}T00:00:00`);
+      return date >= start && date <= end;
+    });
+  }, [selectedDate, view]);
 
-  const loadAttendance = async () => {
+  const loadAttendance = useCallback(async () => {
     try {
       if (isAdmin) {
         const endpoint = view === "daily" ? `/attendance/all?date_str=${selectedDate}` : "/attendance/all";
@@ -45,22 +54,11 @@ export default function Attendance() {
         setSummary(sum);
       }
     } catch (err) { console.error(err); }
-  };
+  }, [filterByView, isAdmin, selectedDate, view]);
 
-  const loadEmployees = async () => {
+  const loadEmployees = useCallback(async () => {
     try { const { data } = await API.get("/employees/"); setEmployees(data); } catch (err) { console.error(err); }
-  };
-
-  const filterByView = (data) => {
-    if (view === "daily") return data.filter((record) => String(record.date) === selectedDate);
-    const end = new Date(`${selectedDate}T00:00:00`);
-    const start = new Date(end);
-    start.setDate(start.getDate() - 6);
-    return data.filter((record) => {
-      const date = new Date(`${record.date}T00:00:00`);
-      return date >= start && date <= end;
-    });
-  };
+  }, []);
 
   const buildDailyAdminRecords = (data) => {
     const recordsByUser = new Map(data.map((record) => [record.user_id, record]));
@@ -75,12 +73,14 @@ export default function Attendance() {
     });
   };
 
-  const loadToday = async () => {
+  const loadToday = useCallback(async () => {
     try {
       const { data } = await API.get("/attendance/today");
       setToday(data);
     } catch (err) { console.error(err); }
-  };
+  }, []);
+
+  useEffect(() => { loadAttendance(); loadToday(); if (isAdmin) loadEmployees(); }, [isAdmin, loadAttendance, loadEmployees, loadToday]);
 
   const handleCheckIn = async () => {
     try { await API.post("/attendance/checkin"); loadToday(); loadAttendance(); }

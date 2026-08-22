@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
@@ -22,9 +22,7 @@ export default function Payroll() {
   const [message, setMessage] = useState("");
   const navigate = useNavigate();
 
-  useEffect(() => { loadPayroll(); }, [isAdmin]);
-
-  const loadPayroll = async () => {
+  const loadPayroll = useCallback(async () => {
     try {
       if (isAdmin) {
         const { data } = await API.get("/payroll/all/list");
@@ -36,7 +34,9 @@ export default function Payroll() {
     } catch (err) {
       if (err.response?.status !== 404) setMessage(err.response?.data?.detail || "Unable to load payroll.");
     }
-  };
+  }, [isAdmin]);
+
+  useEffect(() => { loadPayroll(); }, [loadPayroll]);
 
   const handleUpdate = async (userId) => {
     try {

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
@@ -14,6 +14,41 @@ export default function Dashboard() {
   const [showMenu, setShowMenu] = useState(false);
   const navigate = useNavigate();
 
+  const loadEmployees = useCallback(async () => {
+    try {
+      const { data } = await API.get("/employees/");
+      setEmployees(data);
+    } catch (err) { console.error(err); }
+  }, []);
+
+  const loadTodayAttendance = useCallback(async () => {
+    try {
+      const { data } = await API.get("/attendance/today");
+      setAttendance(data);
+    } catch (err) { console.error(err); }
+  }, []);
+
+  const loadAdminAttendance = useCallback(async () => {
+    try {
+      const { data } = await API.get("/attendance/all");
+      setAllAttendance(data);
+    } catch (err) { console.error(err); }
+  }, []);
+
+  const loadAdminLeaves = useCallback(async () => {
+    try {
+      const { data } = await API.get("/leaves/all");
+      setLeaves(data);
+    } catch (err) { console.error(err); }
+  }, []);
+
+  const loadEmployeeLeaves = useCallback(async () => {
+    try {
+      const { data } = await API.get("/leaves/my");
+      setLeaves(data);
+    } catch (err) { console.error(err); }
+  }, []);
+
   useEffect(() => {
     loadEmployees();
     loadTodayAttendance();
@@ -23,42 +58,7 @@ export default function Dashboard() {
     } else {
       loadEmployeeLeaves();
     }
-  }, [isAdmin]);
-
-  const loadEmployees = async () => {
-    try {
-      const { data } = await API.get("/employees/");
-      setEmployees(data);
-    } catch (err) { console.error(err); }
-  };
-
-  const loadTodayAttendance = async () => {
-    try {
-      const { data } = await API.get("/attendance/today");
-      setAttendance(data);
-    } catch (err) { console.error(err); }
-  };
-
-  const loadAdminAttendance = async () => {
-    try {
-      const { data } = await API.get("/attendance/all");
-      setAllAttendance(data);
-    } catch (err) { console.error(err); }
-  };
-
-  const loadAdminLeaves = async () => {
-    try {
-      const { data } = await API.get("/leaves/all");
-      setLeaves(data);
-    } catch (err) { console.error(err); }
-  };
-
-  const loadEmployeeLeaves = async () => {
-    try {
-      const { data } = await API.get("/leaves/my");
-      setLeaves(data);
-    } catch (err) { console.error(err); }
-  };
+  }, [isAdmin, loadAdminAttendance, loadAdminLeaves, loadEmployeeLeaves, loadEmployees, loadTodayAttendance]);
 
   const handleCheckIn = async () => {
     try {

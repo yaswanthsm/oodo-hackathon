@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+﻿import { useCallback, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import API from "../api";
@@ -13,18 +13,18 @@ export default function Leaves() {
   const [form, setForm] = useState({ leave_type_id: 1, start_date: "", end_date: "", days: 1, remarks: "" });
   const navigate = useNavigate();
 
-  useEffect(() => { loadLeaves(); loadTypes(); }, []);
-
-  const loadLeaves = async () => {
+  const loadLeaves = useCallback(async () => {
     try {
       const { data } = await API.get(isAdmin ? "/leaves/all" : "/leaves/my");
       setLeaves(data);
     } catch (err) { console.error(err); }
-  };
+  }, [isAdmin]);
 
   const loadTypes = async () => {
-    try { const { data } = await API.get("/leaves/types"); setLeaveTypes(data); } catch (err) {}
+    try { const { data } = await API.get("/leaves/types"); setLeaveTypes(data); } catch (err) { console.error(err); }
   };
+
+  useEffect(() => { loadLeaves(); loadTypes(); }, [loadLeaves]);
 
   const handleApply = async (e) => {
     e.preventDefault();
