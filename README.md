@@ -2,8 +2,10 @@
 
 ## Quick Start
 
-### Backend
-```
+Run the backend and frontend in two separate terminals.
+
+### Backend API
+```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
@@ -11,12 +13,16 @@ pip install -r requirements.txt
 python -m uvicorn app.main:app --reload --port 8010
 ```
 
-### Frontend
-```
+Backend docs: http://localhost:8010/docs
+
+### Frontend App
+```powershell
 cd frontend
 npm install
-npm run dev
+npm.cmd run dev
 ```
+
+Open the local Vite URL shown in the terminal, usually http://localhost:5173/. If that port is busy, Vite will print the next available port.
 
 ## Features
 - Company signup with auto-generated Login IDs
@@ -32,17 +38,23 @@ Example: TNJODO20260002
 ## API Docs
 http://localhost:8010/docs
 
-### Demo Account
-Use this account to view the application locally:
+### Demo Accounts
+Use these accounts to view the application locally. Demo workers use the same password.
 
-- Email: `demo@dayflow.com`
-- Password: `Demo@12345`
-- Login ID: `DFLDEAD20260001`
-- Role: Admin
+| Role | Name | Email | Login ID | Password |
+| --- | --- | --- | --- | --- |
+| Admin | Demo Admin | `demo@dayflow.com` | `DFLDEAD20260001` | `Demo@12345` |
+| Employee | Aarav Mehta | `worker01@dayflow.com` | `DFLAAME20260002` | `Worker@12345` |
+| Employee | Isha Nair | `worker02@dayflow.com` | `DFLISNA20260003` | `Worker@12345` |
+| Employee | Rohan Kapoor | `worker03@dayflow.com` | `DFLROKA20260004` | `Worker@12345` |
+| Employee | Meera Sharma | `worker04@dayflow.com` | `DFLMESH20260005` | `Worker@12345` |
+| Employee | Kabir Singh | `worker05@dayflow.com` | `DFLKASI20260006` | `Worker@12345` |
+| Employee | Ananya Rao | `worker06@dayflow.com` | `DFLANRA20260007` | `Worker@12345` |
+| Employee | Vikram Joshi | `worker07@dayflow.com` | `DFLVIJO20260008` | `Worker@12345` |
+| Employee | Priya Menon | `worker08@dayflow.com` | `DFLPRME20260009` | `Worker@12345` |
+| Employee | Arjun Patel | `worker09@dayflow.com` | `DFLARPA20260010` | `Worker@12345` |
+| Employee | Nisha Verma | `worker10@dayflow.com` | `DFLNIVE20260011` | `Worker@12345` |
+| Employee | Dev Malhotra | `worker11@dayflow.com` | `DFLDEMA20260012` | `Worker@12345` |
+| Employee | Tara Iyer | `worker12@dayflow.com` | `DFLTAIY20260013` | `Worker@12345` |
 
-Worker preview:
-
-- Email: `worker01@dayflow.com`
-- Password: `Worker@12345`
-- Login ID: `DFLAAME20260002`
-- Role: Employee
+Demo data includes varied attendance records and leave requests for every active Dayflow demo user. Leave days are entered per request by the user; they are not fixed by the leave type.

@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, time, timedelta
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 from .config import settings
 from .database import Base, SessionLocal, engine
 from .routers import auth, employees, attendance, leaves, payroll
-from .models import Company, EmployeeProfile, LeaveType, SalaryStructure, User
+from .models import Attendance, Company, EmployeeProfile, LeaveRequest, LeaveType, SalaryStructure, User
 from .security import hash_password
 
 
@@ -52,6 +52,47 @@ def salary_components(monthly_wage: float) -> dict:
         "working_days_per_week": 5,
         "break_time_hours": 1.0,
     }
+
+
+def seed_demo_company_and_admin():
+    db = SessionLocal()
+    try:
+        company = db.query(Company).filter(Company.code == "DFL").first()
+        if not company:
+            company = Company(name="Dayflow Demo Company", code="DFL")
+            db.add(company)
+            db.flush()
+
+        admin = db.query(User).filter(User.email == "demo@dayflow.com").first()
+        if not admin:
+            admin = User(email="demo@dayflow.com", company_id=company.id, role="admin")
+            db.add(admin)
+
+        admin.login_id = "DFLDEAD20260001"
+        admin.password_hash = hash_password("Demo@12345")
+        admin.company_id = company.id
+        admin.first_name = "Demo"
+        admin.last_name = "Admin"
+        admin.phone = "+91 90000 10000"
+        admin.role = "admin"
+        admin.profile_picture = ""
+        admin.is_active = True
+        admin.email_verified = True
+        admin.must_change_password = False
+
+        db.flush()
+        profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == admin.id).first()
+        if not profile:
+            profile = EmployeeProfile(user_id=admin.id, date_of_joining=date(2026, 1, 1))
+            db.add(profile)
+        profile.department = "Management"
+        profile.designation = "HRMS Admin"
+        profile.location = "Bengaluru"
+        profile.date_of_joining = date(2026, 1, 1)
+
+        db.commit()
+    finally:
+        db.close()
 
 
 def seed_demo_workers():
@@ -135,6 +176,98 @@ def seed_demo_workers():
         db.close()
 
 
+def seed_demo_activity():
+    db = SessionLocal()
+    try:
+        company = db.query(Company).filter(Company.code == "DFL").first()
+        if not company:
+            return
+
+        users = (
+            db.query(User)
+            .filter(User.company_id == company.id, User.is_active == True)
+            .order_by(User.id)
+            .all()
+        )
+        leave_types = db.query(LeaveType).order_by(LeaveType.id).all()
+        if not users or not leave_types:
+            return
+
+        today = date.today()
+        for user_index, user in enumerate(users):
+            for days_ago in range(13, -1, -1):
+                record_date = today - timedelta(days=days_ago)
+                existing = db.query(Attendance).filter(
+                    Attendance.user_id == user.id,
+                    Attendance.date == record_date,
+                ).first()
+                if existing:
+                    continue
+
+                if record_date.weekday() == 6:
+                    status = "absent"
+                    check_in = None
+                    check_out = None
+                    work_hours = 0.0
+                elif (days_ago + user_index) % 9 == 0:
+                    status = "leave"
+                    check_in = None
+                    check_out = None
+                    work_hours = 0.0
+                elif (days_ago + user_index) % 11 == 0:
+                    status = "half_day"
+                    check_in = time(9 + (user_index % 2), 30)
+                    check_out = time(13 + (user_index % 2), 45)
+                    work_hours = 4.25
+                else:
+                    status = "present"
+                    check_in = time(9 + (user_index % 3), (user_index * 7) % 30)
+                    check_out = time(18, (user_index * 5) % 30)
+                    start_minutes = check_in.hour * 60 + check_in.minute
+                    end_minutes = check_out.hour * 60 + check_out.minute
+                    work_hours = round((end_minutes - start_minutes) / 60, 2)
+
+                db.add(Attendance(
+                    user_id=user.id,
+                    date=record_date,
+                    check_in=check_in,
+                    check_out=check_out,
+                    status=status,
+                    work_hours=work_hours,
+                    extra_hours=max(0, round(work_hours - 8, 2)),
+                ))
+
+            if db.query(LeaveRequest).filter(LeaveRequest.user_id == user.id).count() > 0:
+                continue
+
+            leave_length = (user_index % 3) + 1
+            start_date = today - timedelta(days=21 - user_index)
+            end_date = start_date + timedelta(days=leave_length - 1)
+            leave_type = leave_types[user_index % len(leave_types)]
+            status = ["approved", "pending", "rejected"][user_index % 3]
+            approved_by = users[0].id if status != "pending" else None
+            approval_comment = {
+                "approved": "Approved for demo history.",
+                "rejected": "Rejected for demo history.",
+            }.get(status, "")
+
+            db.add(LeaveRequest(
+                user_id=user.id,
+                leave_type_id=leave_type.id,
+                start_date=start_date,
+                end_date=end_date,
+                days=leave_length,
+                remarks=f"{leave_type.name} leave for {leave_length} day{'s' if leave_length != 1 else ''}.",
+                status=status,
+                approved_by=approved_by,
+                approval_comment=approval_comment,
+            ))
+
+        db.commit()
+    finally:
+        db.close()
+
+
 def migrate_auth_columns():
     columns = {column["name"] for column in inspect(engine).get_columns("users")}
     with engine.begin() as connection:
@@ -159,7 +292,9 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     migrate_auth_columns()
     seed_leave_types()
+    seed_demo_company_and_admin()
     seed_demo_workers()
+    seed_demo_activity()
     yield
 
 

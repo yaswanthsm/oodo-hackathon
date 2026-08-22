@@ -72,7 +72,7 @@ export default function Leaves() {
               </div>
               <div><label>Start Date</label><input type="date" value={form.start_date} onChange={(e) => updateForm({ start_date: e.target.value })} required /></div>
               <div><label>End Date</label><input type="date" value={form.end_date} onChange={(e) => updateForm({ end_date: e.target.value })} required /></div>
-              <div><label>Days</label><input type="number" min="1" value={form.days} readOnly /></div>
+              <div><label>Days</label><input type="number" min="1" value={form.days} onChange={(e) => setForm({...form, days: parseInt(e.target.value, 10) || 1})} required /></div>
               <div><label>Remarks</label><input value={form.remarks} onChange={(e) => setForm({...form, remarks: e.target.value})} /></div>
             </div>
             <button type="submit" className="btn-primary">Submit</button>

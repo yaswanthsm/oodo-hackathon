@@ -22,7 +22,7 @@ def apply_leave(body: LeaveApply, db: Session = Depends(get_db), current_user: U
         raise HTTPException(400, "Invalid leave type")
     if body.end_date < body.start_date:
         raise HTTPException(400, "End date must be after start date")
-    requested_days = (body.end_date - body.start_date).days + 1
+    requested_days = body.days
 
     leave = LeaveRequest(
         user_id=current_user.id, leave_type_id=body.leave_type_id,
