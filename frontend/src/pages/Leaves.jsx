@@ -10,7 +10,7 @@ export default function Leaves() {
   const [leaveTypes, setLeaveTypes] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [comments, setComments] = useState({});
-  const [form, setForm] = useState({ leave_type_id: 1, start_date: "", end_date: "", days: 1, remarks: "" });
+  const [form, setForm] = useState({ leave_type_id: 1, start_date: "", end_date: "", remarks: "" });
   const navigate = useNavigate();
 
   const loadLeaves = useCallback(async () => {
@@ -35,14 +35,12 @@ export default function Leaves() {
     } catch (err) { alert(err.response?.data?.detail); }
   };
 
-  const updateForm = (updates) => {
-    const nextForm = { ...form, ...updates };
-    if (nextForm.start_date && nextForm.end_date) {
-      const start = new Date(`${nextForm.start_date}T00:00:00`);
-      const end = new Date(`${nextForm.end_date}T00:00:00`);
-      if (end >= start) nextForm.days = Math.round((end - start) / 86400000) + 1;
-    }
-    setForm(nextForm);
+  const calculateDays = (startDate, endDate) => {
+    if (!startDate || !endDate) return "";
+    const start = new Date(`${startDate}T00:00:00`);
+    const end = new Date(`${endDate}T00:00:00`);
+    if (end < start) return "";
+    return Math.round((end - start) / 86400000) + 1;
   };
 
   const handleAction = async (leaveId, action) => {
@@ -67,12 +65,12 @@ export default function Leaves() {
               <div>
                 <label>Leave Type</label>
                 <select value={form.leave_type_id} onChange={(e) => setForm({...form, leave_type_id: parseInt(e.target.value)})}>
-                  {leaveTypes.map(lt => <option key={lt.id} value={lt.id}>{lt.name} ({lt.days_allowed} days)</option>)}
+                  {leaveTypes.map(lt => <option key={lt.id} value={lt.id}>{lt.name} Leave</option>)}
                 </select>
               </div>
-              <div><label>Start Date</label><input type="date" value={form.start_date} onChange={(e) => updateForm({ start_date: e.target.value })} required /></div>
-              <div><label>End Date</label><input type="date" value={form.end_date} onChange={(e) => updateForm({ end_date: e.target.value })} required /></div>
-              <div><label>Days</label><input type="number" min="1" value={form.days} onChange={(e) => setForm({...form, days: parseInt(e.target.value, 10) || 1})} required /></div>
+              <div><label>Start Date</label><input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} required /></div>
+              <div><label>End Date</label><input type="date" value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} required /></div>
+              <div><label>Calculated Days</label><input value={calculateDays(form.start_date, form.end_date) || "-"} readOnly /></div>
               <div><label>Remarks</label><input value={form.remarks} onChange={(e) => setForm({...form, remarks: e.target.value})} /></div>
             </div>
             <button type="submit" className="btn-primary">Submit</button>

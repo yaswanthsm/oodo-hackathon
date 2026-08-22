@@ -199,7 +199,7 @@ class LeaveApply(BaseModel):
     leave_type_id: int
     start_date: date
     end_date: date
-    days: int = Field(ge=1)
+    days: Optional[int] = Field(default=None, ge=1)
     remarks: str = ""
     attachment_url: str = ""
 

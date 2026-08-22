@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" role="img" aria-labelledby="title desc">
+  <title id="title">Nexora AI</title>
+  <desc id="desc">Green Nexora AI logo with an N ribbon and circuit profile.</desc>
+  <defs>
+    <linearGradient id="greenGlow" x1="0%" y1="82%" x2="100%" y2="16%">
+      <stop offset="0%" stop-color="#064d25"/>
+      <stop offset="48%" stop-color="#39a92e"/>
+      <stop offset="100%" stop-color="#74d327"/>
+    </linearGradient>
+    <linearGradient id="deepGreen" x1="10%" y1="95%" x2="95%" y2="8%">
+      <stop offset="0%" stop-color="#073f22"/>
+      <stop offset="100%" stop-color="#1f8f32"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="540" fill="#fff"/>
+  <g transform="translate(235 54)">
+    <path d="M20 250V80c0-28 33-44 56-27l176 136c61 47 126 76 202 54 11-3 16 12 7 18-69 48-159 43-222-8L85 126v118c0 36-24 62-55 62-6 0-10-3-10-10z" fill="url(#deepGreen)"/>
+    <path d="M27 64c80-34 151 3 216 76l93 105c54 61 126 79 196 38-89 88-191 71-259-4L143 138C98 88 62 64 27 64z" fill="url(#greenGlow)"/>
+    <path d="M278 38c51 0 92 11 123 36 31 26 41 58 35 103-4 29 1 43 20 68l32 42c8 10 5 23-7 28l-19 8 13 13c5 5 3 14-4 17l-14 6 7 12c4 7 1 16-7 18l-29 8c-25 7-46-1-59-22l-26-43c-13-22-25-32-46-36l-15-3 10-24 20 4c30 6 52 23 69 52l24 40c5 8 12 11 22 8l10-3-10-18 18-8-19-18 33-14-30-39c-23-30-31-56-26-96 5-35-3-58-25-76-25-21-62-31-111-31z" fill="url(#greenGlow)"/>
+    <g fill="none" stroke="#2f9531" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M285 84h62l42 42h38"/>
+      <path d="M250 112h62l27 27h88"/>
+      <path d="M270 144h79l30 30h62"/>
+      <path d="M300 178h77v69"/>
+      <path d="M337 213h52v75"/>
+      <path d="M421 130h33c18 0 32 14 32 32v88"/>
+      <path d="M452 83h29c35 0 64 29 64 64v77"/>
+    </g>
+    <g fill="#fff" stroke="#2f9531" stroke-width="5">
+      <circle cx="282" cy="84" r="10"/>
+      <circle cx="247" cy="112" r="10"/>
+      <circle cx="267" cy="144" r="10"/>
+      <circle cx="297" cy="178" r="10"/>
+      <circle cx="334" cy="213" r="10"/>
+      <circle cx="452" cy="83" r="8"/>
+    </g>
+    <g fill="#2f9531">
+      <circle cx="427" cy="126" r="7"/>
+      <circle cx="441" cy="174" r="6"/>
+      <circle cx="389" cy="288" r="7"/>
+      <circle cx="486" cy="250" r="9"/>
+      <circle cx="545" cy="224" r="12"/>
+    </g>
+  </g>
+  <g fill="#064d25" font-family="Segoe UI, Arial, sans-serif" font-weight="800" letter-spacing="12">
+    <text x="77" y="432" font-size="88">NEXORA</text>
+    <text x="678" y="432" font-size="88" fill="#59bf28">AI</text>
+  </g>
+  <g fill="#3a4448" font-family="Segoe UI, Arial, sans-serif" font-size="22" letter-spacing="18">
+    <text x="154" y="486">INTELLIGENCE</text>
+    <circle cx="393" cy="478" r="7" fill="#59bf28"/>
+    <text x="428" y="486">INNOVATION</text>
+    <circle cx="641" cy="478" r="7" fill="#59bf28"/>
+    <text x="676" y="486">IMPACT</text>
+  </g>
+</svg>

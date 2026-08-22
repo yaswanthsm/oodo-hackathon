@@ -1,5 +1,5 @@
 ﻿@echo off
-echo Starting Dayflow HRMS Backend...
+echo Starting Nexora AI HRMS Backend...
 cd /d "%~dp0"
 
 if not exist .venv\Scripts\python.exe (

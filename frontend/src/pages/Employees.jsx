@@ -1,9 +1,11 @@
 ﻿import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api";
+import { useAuth } from "../context/AuthContext";
 import { ArrowLeft, User } from "lucide-react";
 
 export default function Employees() {
+  const { isCompanyAdmin } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
@@ -39,11 +41,11 @@ export default function Employees() {
     <div className="app-layout">
       <nav className="navbar">
         <div className="nav-brand"><ArrowLeft onClick={() => navigate("/dashboard")} style={{cursor:"pointer"}} /> Employees</div>
-        <button className="btn-primary" onClick={() => setShowForm(!showForm)}>+ New</button>
+        {isCompanyAdmin && <button className="btn-primary" onClick={() => setShowForm(!showForm)}>+ New</button>}
       </nav>
       <main className="main-content">
         {msg && <div className="info-msg">{msg}</div>}
-        {showForm && (
+        {isCompanyAdmin && showForm && (
           <form className="create-form" onSubmit={handleCreate}>
             <h3>Create Employee</h3>
             <div className="form-grid">

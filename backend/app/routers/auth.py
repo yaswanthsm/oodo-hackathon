@@ -20,7 +20,7 @@ from ..schemas import (
 )
 from ..security import (
     hash_password, verify_password, create_access_token,
-    generate_login_id, generate_temp_password, get_current_user, require_admin,
+    generate_login_id, generate_temp_password, get_current_user, require_company_admin,
 )
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -158,7 +158,7 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
 def create_employee(
     body: EmployeeCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin),
+    current_user: User = Depends(require_company_admin),
 ):
     if db.query(User).filter(User.email == body.email.lower()).first():
         raise HTTPException(400, "Email already registered")

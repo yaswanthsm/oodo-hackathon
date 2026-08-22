@@ -91,7 +91,10 @@ export default function Dashboard() {
   return (
     <div className="app-layout">
       <nav className="navbar">
-        <div className="nav-brand">Dayflow HRMS</div>
+        <div className="nav-brand">
+          <img className="nav-logo" src="/nexora-logo.svg" alt="Nexora AI" />
+          <span>Nexora AI</span>
+        </div>
         <div className="nav-links">
           {isAdmin && <button onClick={() => navigate("/employees")}><Users size={16} /> Employees</button>}
           <button onClick={() => navigate("/attendance")}><Clock size={16} /> Attendance</button>

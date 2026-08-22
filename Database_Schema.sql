@@ -1,4 +1,4 @@
-﻿-- Dayflow HRMS Database Schema
+﻿-- Nexora AI HRMS Database Schema
 
 CREATE TABLE companies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

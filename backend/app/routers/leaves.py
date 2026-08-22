@@ -21,8 +21,8 @@ def apply_leave(body: LeaveApply, db: Session = Depends(get_db), current_user: U
     if not lt:
         raise HTTPException(400, "Invalid leave type")
     if body.end_date < body.start_date:
-        raise HTTPException(400, "End date must be after start date")
-    requested_days = body.days
+        raise HTTPException(400, "End date must be on or after start date")
+    requested_days = (body.end_date - body.start_date).days + 1
 
     leave = LeaveRequest(
         user_id=current_user.id, leave_type_id=body.leave_type_id,
@@ -77,7 +77,11 @@ def approve_reject_leave(
 
     leave.status = "approved" if body.action == "approve" else "rejected"
     leave.approved_by = current_user.id
-    leave.approval_comment = body.comment
+    leave.approval_comment = body.comment.strip() or (
+        "Approved after reviewing the leave request."
+        if body.action == "approve"
+        else "Rejected after reviewing staffing availability."
+    )
     db.commit()
     db.refresh(leave)
 

@@ -259,7 +259,7 @@ button, input, select { font: inherit; }
 	.employee-summary { grid-template-columns: 1fr 1fr; }
 }
 
-/* Dayflow operations theme */
+/* Nexora AI operations theme */
 :root {
 	--ink: #18324b;
 	--ink-soft: #587087;
@@ -280,8 +280,14 @@ button, input, select { font: inherit; }
 
 .auth-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: #e8efec; }
 .auth-card { width: min(430px, 100%); padding: 40px; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--teal); box-shadow: 0 18px 50px rgba(24, 50, 75, .09); }
-.auth-logo { color: var(--teal); font-size: 28px; letter-spacing: .02em; margin-bottom: 4px; }
-.auth-card h2 { font-size: 20px; margin-bottom: 24px; }
+.auth-logo { display: flex; justify-content: center; color: var(--teal); font-size: 28px; letter-spacing: .02em; margin-bottom: 8px; text-align: center; }
+.auth-logo img { display: block; width: 172px; height: auto; }
+.auth-card h2 { font-size: 20px; margin-bottom: 20px; text-align: center; }
+.btn-google { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; padding: 11px 14px; border: 1px solid #cbd6d9; border-radius: 3px; background: #fff; color: var(--ink); cursor: pointer; font-weight: 700; }
+.btn-google:hover { border-color: var(--teal); background: #f7fbfa; }
+.google-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #4285f4; font-weight: 800; font-family: Arial, sans-serif; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; color: var(--ink-soft); font-size: 12px; font-weight: 700; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .auth-card label, .form-grid label { color: var(--ink-soft); font-size: 12px; font-weight: 700; }
 .auth-card input, .auth-card select, .form-grid input, .form-grid select { border: 1px solid #cbd6d9; border-radius: 3px; background: #fff; color: var(--ink); padding: 11px 12px; }
 .auth-card input:focus, .auth-card select:focus, .form-grid input:focus, .form-grid select:focus { outline: 2px solid #9ed4cd; border-color: var(--teal); }
@@ -294,6 +300,7 @@ button, input, select { font: inherit; }
 
 .navbar { min-height: 68px; gap: 24px; padding: 12px clamp(18px, 4vw, 56px); background: var(--ink); }
 .nav-brand { min-width: 160px; font-size: 17px; letter-spacing: .01em; }
+.nav-logo { display: block; width: 38px; height: 28px; object-fit: contain; background: #fff; border-radius: 3px; }
 .nav-brand svg { color: #9ed4cd; }
 .nav-links { gap: 3px; }
 .nav-links button, .dropdown-menu button { color: #c9d7dd; border-radius: 3px; }

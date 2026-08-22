@@ -45,7 +45,9 @@ export default function Signup() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 className="auth-logo">Dayflow</h1>
+        <div className="auth-logo">
+          <img src="/nexora-logo.svg" alt="Nexora AI" />
+        </div>
         <h2>{verificationComplete ? "Email Verified" : verificationToken ? "Verify Email" : "Sign Up"}</h2>
         {error && <div className="error-msg">{error}</div>}
         {verificationComplete && <div className="info-msg">Your account is ready. Sign in to continue.</div>}

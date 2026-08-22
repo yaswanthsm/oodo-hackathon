@@ -64,6 +64,12 @@ def require_admin(user: User = Depends(get_current_user)) -> User:
     return user
 
 
+def require_company_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return user
+
+
 def generate_login_id(company_code: str, first_name: str, last_name: str, year: int, serial: int) -> str:
     initials = first_name[:2].upper() + last_name[:2].upper()
     return f"{company_code.upper()}{initials}{year}{serial:04d}"

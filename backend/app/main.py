@@ -57,18 +57,18 @@ def salary_components(monthly_wage: float) -> dict:
 def seed_demo_company_and_admin():
     db = SessionLocal()
     try:
-        company = db.query(Company).filter(Company.code == "DFL").first()
+        company = db.query(Company).filter(Company.code == "NXR").first()
         if not company:
-            company = Company(name="Dayflow Demo Company", code="DFL")
+            company = Company(name="Nexora AI Demo Company", code="NXR")
             db.add(company)
             db.flush()
 
-        admin = db.query(User).filter(User.email == "demo@dayflow.com").first()
+        admin = db.query(User).filter(User.email == "demo@nexora.ai").first()
         if not admin:
-            admin = User(email="demo@dayflow.com", company_id=company.id, role="admin")
+            admin = User(email="demo@nexora.ai", company_id=company.id, role="admin")
             db.add(admin)
 
-        admin.login_id = "DFLDEAD20260001"
+        admin.login_id = "NXRDEAD20260001"
         admin.password_hash = hash_password("Demo@12345")
         admin.company_id = company.id
         admin.first_name = "Demo"
@@ -86,9 +86,18 @@ def seed_demo_company_and_admin():
             profile = EmployeeProfile(user_id=admin.id, date_of_joining=date(2026, 1, 1))
             db.add(profile)
         profile.department = "Management"
-        profile.designation = "HRMS Admin"
+        profile.designation = "People Operations Lead"
         profile.location = "Bengaluru"
         profile.date_of_joining = date(2026, 1, 1)
+        profile.date_of_birth = date(1990, 4, 12)
+        profile.gender = "Female"
+        profile.marital_status = "Married"
+        profile.address = "14 Nexora Tower, Indiranagar, Bengaluru"
+        profile.bank_name = "HDFC Bank"
+        profile.account_number = "5012001999"
+        profile.ifsc_code = "HDFC0001999"
+        profile.pan_number = "NXRPA1234A"
+        profile.documents = "https://example.com/nexora/NXRDEAD20260001/admin-id.pdf, https://example.com/nexora/NXRDEAD20260001/appointment-letter.pdf"
 
         db.commit()
     finally:
@@ -113,15 +122,15 @@ def seed_demo_workers():
 
     db = SessionLocal()
     try:
-        company = db.query(Company).filter(Company.code == "DFL").first()
+        company = db.query(Company).filter(Company.code == "NXR").first()
         if not company:
             return
 
         password_hash = hash_password("Worker@12345")
         for index, worker in enumerate(workers, start=1):
             first_name, last_name, department, designation, location, dob, gender, marital_status, address, bank_name, account_number, ifsc_code, pan_number, monthly_wage = worker
-            email = f"worker{index:02d}@dayflow.com"
-            login_id = f"DFL{first_name[:2].upper()}{last_name[:2].upper()}2026{index + 1:04d}"
+            email = f"worker{index:02d}@nexora.ai"
+            login_id = f"NXR{first_name[:2].upper()}{last_name[:2].upper()}2026{index + 1:04d}"
 
             user = db.query(User).filter(User.email == email).first()
             if not user:
@@ -156,7 +165,7 @@ def seed_demo_workers():
             profile.account_number = account_number
             profile.ifsc_code = ifsc_code
             profile.pan_number = pan_number
-            profile.documents = f"https://example.com/dayflow/{login_id}/aadhaar.pdf, https://example.com/dayflow/{login_id}/offer-letter.pdf"
+            profile.documents = f"https://example.com/nexora/{login_id}/aadhaar.pdf, https://example.com/nexora/{login_id}/offer-letter.pdf"
 
             salary = db.query(SalaryStructure).filter(SalaryStructure.user_id == user.id).first()
             components = salary_components(monthly_wage)
@@ -167,7 +176,7 @@ def seed_demo_workers():
                 for field, value in components.items():
                     setattr(salary, field, value)
 
-        legacy_worker = db.query(User).filter(User.email == "worker@dayflow.com").first()
+        legacy_worker = db.query(User).filter(User.email.in_(("worker@dayflow.com", "worker@nexora.ai"))).first()
         if legacy_worker:
             legacy_worker.is_active = False
 
@@ -179,7 +188,7 @@ def seed_demo_workers():
 def seed_demo_activity():
     db = SessionLocal()
     try:
-        company = db.query(Company).filter(Company.code == "DFL").first()
+        company = db.query(Company).filter(Company.code == "NXR").first()
         if not company:
             return
 
@@ -247,8 +256,8 @@ def seed_demo_activity():
             status = ["approved", "pending", "rejected"][user_index % 3]
             approved_by = users[0].id if status != "pending" else None
             approval_comment = {
-                "approved": "Approved for demo history.",
-                "rejected": "Rejected for demo history.",
+                "approved": "Approved after reviewing the leave request.",
+                "rejected": "Rejected due to staffing availability.",
             }.get(status, "")
 
             db.add(LeaveRequest(
@@ -263,6 +272,22 @@ def seed_demo_activity():
                 approval_comment=approval_comment,
             ))
 
+        db.commit()
+    finally:
+        db.close()
+
+
+def normalize_demo_approval_comments():
+    replacements = {
+        "Approved for demo history.": "Approved after reviewing the leave request.",
+        "Rejected for demo history.": "Rejected due to staffing availability.",
+    }
+    db = SessionLocal()
+    try:
+        for old_comment, new_comment in replacements.items():
+            db.query(LeaveRequest).filter(
+                LeaveRequest.approval_comment == old_comment
+            ).update({"approval_comment": new_comment})
         db.commit()
     finally:
         db.close()
@@ -295,6 +320,7 @@ async def lifespan(app: FastAPI):
     seed_demo_company_and_admin()
     seed_demo_workers()
     seed_demo_activity()
+    normalize_demo_approval_comments()
     yield
 
 

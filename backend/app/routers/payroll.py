@@ -52,7 +52,7 @@ def get_my_salary(db: Session = Depends(get_db), current_user: User = Depends(ge
 @router.get("/{user_id}", response_model=SalaryOut)
 def get_employee_salary(user_id: int, db: Session = Depends(get_db), current_user: User = Depends(require_admin)):
     employee = db.query(User).filter(User.id == user_id).first()
-    if not employee or employee.company_id != current_user.company_id:
+    if not employee or employee.company_id != current_user.company_id or employee.role == "admin":
         raise HTTPException(403, "Access denied")
     salary = db.query(SalaryStructure).filter(SalaryStructure.user_id == user_id).first()
     if not salary:
@@ -62,6 +62,9 @@ def get_employee_salary(user_id: int, db: Session = Depends(get_db), current_use
 
 @router.put("/{user_id}", response_model=SalaryOut)
 def update_salary(user_id: int, body: SalaryUpdate, db: Session = Depends(get_db), current_user: User = Depends(require_admin)):
+    employee = db.query(User).filter(User.id == user_id).first()
+    if not employee or employee.company_id != current_user.company_id or employee.role == "admin":
+        raise HTTPException(403, "Access denied")
     salary = db.query(SalaryStructure).filter(SalaryStructure.user_id == user_id).first()
     components = calculate_salary_components(body.monthly_wage)
     components["working_days_per_week"] = body.working_days_per_week
@@ -79,7 +82,11 @@ def update_salary(user_id: int, body: SalaryUpdate, db: Session = Depends(get_db
 
 @router.get("/all/list")
 def get_all_salaries(db: Session = Depends(get_db), current_user: User = Depends(require_admin)):
-    users = db.query(User).filter(User.company_id == current_user.company_id, User.is_active == True).all()
+    users = db.query(User).filter(
+        User.company_id == current_user.company_id,
+        User.is_active == True,
+        User.role != "admin",
+    ).all()
     result = []
     for user in users:
         salary = db.query(SalaryStructure).filter(SalaryStructure.user_id == user.id).first()

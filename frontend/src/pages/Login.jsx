@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -20,12 +20,22 @@ export default function Login() {
     }
   };
 
+  const handleGoogleLogin = () => {
+    setError("Google login is ready in the UI. Add a Google OAuth client ID to enable sign-in.");
+  };
+
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1 className="auth-logo">Dayflow</h1>
+        <div className="auth-logo">
+          <img src="/nexora-logo.svg" alt="Nexora AI" />
+        </div>
         <h2>Sign In</h2>
         {error && <div className="error-msg">{error}</div>}
+        <button type="button" className="btn-google" onClick={handleGoogleLogin}>
+          <span className="google-mark">G</span> Continue with Google
+        </button>
+        <div className="auth-divider"><span>or</span></div>
         <form onSubmit={handleSubmit}>
           <label>Login ID or Email</label>
           <input value={email} onChange={(e) => setEmail(e.target.value)} required />
