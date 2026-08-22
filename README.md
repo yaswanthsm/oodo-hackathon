@@ -18,11 +18,24 @@ Backend docs: http://localhost:8010/docs
 ### Frontend App
 ```powershell
 cd frontend
-npm install
+npm.cmd install
 npm.cmd run dev
 ```
 
 Open the local Vite URL shown in the terminal, usually http://localhost:5173/. If that port is busy, Vite will print the next available port.
+
+### Windows Shortcut
+You can also run these in two separate terminals:
+```powershell
+backend\run.bat
+frontend\run.bat
+```
+
+The `.venv`, `node_modules`, `.env`, and `*.db` files are not committed to Git. On a fresh clone, install the dependencies again. The backend creates and seeds `backend\dayflow.db` automatically when it starts.
+
+If PowerShell shows `npm.ps1 cannot be loaded because running scripts is disabled`, use `npm.cmd` instead of `npm`.
+
+If the backend shows `WinError 10048` on port `8010`, another backend is already running. Stop that terminal/process or run uvicorn on a different port and update `frontend\src\api.js`.
 
 ## Features
 - Company signup with auto-generated Login IDs

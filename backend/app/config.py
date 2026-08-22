@@ -2,7 +2,11 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+backend_dir = Path(__file__).resolve().parents[1]
+repo_dir = Path(__file__).resolve().parents[2]
+
+load_dotenv(repo_dir / ".env")
+load_dotenv(backend_dir / ".env", override=True)
 
 
 class Settings:
