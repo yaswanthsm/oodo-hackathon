@@ -13,23 +13,35 @@ export default function EmployeeProfile() {
   const [editing, setEditing] = useState(false);
   const [editForm, setEditForm] = useState({});
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   const loadProfile = useCallback(async () => {
+    setLoading(true);
+    setMessage("");
     try {
       const url = id ? `/employees/${id}/profile` : "/employees/me/profile";
       const { data } = await API.get(url);
       setProfile(data);
       setEditForm({ ...data, ...data.user });
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+      setProfile(null);
+      setMessage(err.response?.data?.detail || "Unable to load profile.");
+    } finally {
+      setLoading(false);
+    }
   }, [id]);
 
   const loadSalary = useCallback(async () => {
+    setSalary(null);
     try {
       const endpoint = id && isAdmin ? `/payroll/${id}` : "/payroll/me";
       const { data } = await API.get(endpoint);
       setSalary(data);
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      if (err.response?.status !== 404) console.error(err);
+    }
   }, [id, isAdmin]);
 
   useEffect(() => { loadProfile(); loadSalary(); }, [loadProfile, loadSalary]);
@@ -54,7 +66,13 @@ export default function EmployeeProfile() {
 
   const handleChange = (event) => setEditForm({ ...editForm, [event.target.name]: event.target.value });
 
-  if (!profile) return <div className="app-layout"><main className="main-content">Loading...</main></div>;
+  if (loading) return <div className="app-layout"><main className="main-content">Loading...</main></div>;
+  if (!profile) return <div className="app-layout"><main className="main-content"><div className="error-msg">{message || "Profile not found."}</div></main></div>;
+
+  const user = profile.user || {};
+  const firstName = user.first_name || "";
+  const lastName = user.last_name || "";
+  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}` || "?";
 
   return (
     <div className="app-layout">
@@ -63,12 +81,12 @@ export default function EmployeeProfile() {
       </nav>
       <main className="main-content">
         <div className="profile-header">
-          {profile.user.profile_picture ? <img className="profile-avatar profile-image" src={profile.user.profile_picture} alt="Profile" /> : <div className="profile-avatar">{profile.user.first_name[0]}{profile.user.last_name[0]}</div>}
+          {user.profile_picture ? <img className="profile-avatar profile-image" src={user.profile_picture} alt="Profile" /> : <div className="profile-avatar">{initials}</div>}
           <div>
-            <h2>{profile.user.first_name} {profile.user.last_name}</h2>
-            <p>Login ID: {profile.user.login_id}</p>
-            <p>Email: {profile.user.email}</p>
-            <p>Phone: {profile.user.phone || "N/A"}</p>
+            <h2>{firstName} {lastName}</h2>
+            <p>Login ID: {user.login_id || "N/A"}</p>
+            <p>Email: {user.email || "N/A"}</p>
+            <p>Phone: {user.phone || "N/A"}</p>
           </div>
           <button className="btn-primary profile-edit-button" onClick={() => setEditing(!editing)}>{editing ? "Cancel" : "Edit Profile"}</button>
         </div>

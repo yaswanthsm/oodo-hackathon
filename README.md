@@ -8,7 +8,7 @@ cd backend
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python -m uvicorn app.main:app --reload --port 8000
+python -m uvicorn app.main:app --reload --port 8010
 ```
 
 ### Frontend
@@ -30,7 +30,7 @@ npm run dev
 Example: TNJODO20260002
 
 ## API Docs
-http://localhost:8000/docs
+http://localhost:8010/docs
 
 ### Demo Account
 Use this account to view the application locally:
@@ -42,7 +42,7 @@ Use this account to view the application locally:
 
 Worker preview:
 
-- Email: `worker@dayflow.com`
+- Email: `worker01@dayflow.com`
 - Password: `Worker@12345`
-- Login ID: `DFLDEWO20260002`
+- Login ID: `DFLAAME20260002`
 - Role: Employee

@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 
@@ -7,6 +9,18 @@ from ..schemas import ProfileOut, ProfileUpdate, AdminProfileUpdate, UserOut
 from ..security import get_current_user, require_admin
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
+
+
+def get_or_create_profile(db: Session, user: User) -> EmployeeProfile:
+    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == user.id).first()
+    if profile:
+        return profile
+
+    profile = EmployeeProfile(user_id=user.id, date_of_joining=date.today())
+    db.add(profile)
+    db.commit()
+    db.refresh(profile)
+    return profile
 
 
 @router.get("/", response_model=list[UserOut])
@@ -20,9 +34,7 @@ def list_employees(db: Session = Depends(get_db), current_user: User = Depends(g
 
 @router.get("/me/profile", response_model=ProfileOut)
 def get_my_profile(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == current_user.id).first()
-    if not profile:
-        raise HTTPException(404, "Profile not found")
+    profile = get_or_create_profile(db, current_user)
     return ProfileOut(user=UserOut.model_validate(current_user), **profile.__dict__)
 
 
@@ -41,9 +53,7 @@ def get_employee_profile(
     if user.company_id != current_user.company_id:
         raise HTTPException(403, "Access denied")
 
-    profile = db.query(EmployeeProfile).filter(EmployeeProfile.user_id == user_id).first()
-    if not profile:
-        raise HTTPException(404, "Profile not found")
+    profile = get_or_create_profile(db, user)
 
     return ProfileOut(user=UserOut.model_validate(user), **profile.__dict__)
 

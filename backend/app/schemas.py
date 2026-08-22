@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ValidationInfo, field_validator
 
 
 # ---------- Auth ----------
@@ -67,12 +67,26 @@ class UserOut(BaseModel):
     email: str
     first_name: str
     last_name: str
+    phone: str = ""
     role: str
     company_id: Optional[int] = None
+    is_active: bool = True
     profile_picture: str = ""
     must_change_password: bool = False
     company_name: str = ""
     company_logo_url: str = ""
+
+    @field_validator("phone", "profile_picture", "company_name", "company_logo_url", mode="before")
+    @classmethod
+    def empty_string_for_null(cls, value):
+        return "" if value is None else value
+
+    @field_validator("is_active", "must_change_password", mode="before")
+    @classmethod
+    def default_bool_for_null(cls, value, info: ValidationInfo):
+        if value is not None:
+            return value
+        return True if info.field_name == "is_active" else False
 
     class Config:
         from_attributes = True
@@ -94,6 +108,24 @@ class ProfileOut(BaseModel):
     ifsc_code: str = ""
     pan_number: str = ""
     documents: str = ""
+
+    @field_validator(
+        "gender",
+        "address",
+        "marital_status",
+        "department",
+        "designation",
+        "location",
+        "bank_name",
+        "account_number",
+        "ifsc_code",
+        "pan_number",
+        "documents",
+        mode="before",
+    )
+    @classmethod
+    def empty_string_for_null(cls, value):
+        return "" if value is None else value
 
     class Config:
         from_attributes = True
